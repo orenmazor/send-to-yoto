@@ -21,6 +21,22 @@ Audio is written to a temp directory and deleted as soon as each file is uploade
 The new playlist appears in your Yoto library. Linking it to a physical MYO card
 still has to happen on the Player — Yoto has no API for the NFC bind.
 
+## YouTube download smoke tests
+
+Run these against a candidate image before changing yt-dlp or its player client.
+They download complete audio files through `app.download_playlist`, then delete
+those files without contacting Yoto. Both checks use live playlists and should
+be run manually, not in CI. The Elmo check expects all seven tracks; the ABBA
+check covers the first six tracks from the earlier HTTP 403 regression.
+
+```sh
+docker compose build send-to-yoto
+docker compose run --rm -T -e MAX_TRACKS=7 send-to-yoto - \
+  'https://www.youtube.com/playlist?list=PLZLblvVka9ZY' 7 < tests/youtube_smoke.py
+docker compose run --rm -T -e MAX_TRACKS=6 send-to-yoto - \
+  'https://www.youtube.com/playlist?list=PLxA687tYuMWj89UaO-tcatG5cgVH4de9v' 6 < tests/youtube_smoke.py
+```
+
 ## Published image
 
 Every push builds and pushes to GHCR:
